@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>寻宝大冒险</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0e6d6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            background-image: url('https://android-imgs.25pp.com/fs08/2022/07/09/1/f7627f52f4780e30af2a9f8de7f05177.png?x-oss-process=image/watermark,image_bmluZV9nYW1lX2ljb24ucG5nP3gtb3NzLXByb2Nlc3M9aW1hZ2UvcmVzaXplLFBfMjA=,x_40,y_30,t_75');
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            z-index: -1;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #8B4513;
+            margin-bottom: 30px;
+            font-family: 'Georgia', serif;
+        }
+        
+        #map {
+            height: 200px;
+            background-color: #e8d8b9;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            position: relative;
+            overflow: hidden;
+            border: 5px solid #8B4513;
+        }
+        
+        .map-marker {
+            transition: all 0.5s ease;
+        }
+        
+        .map-animation {
+            animation: pulse 1s ease-in-out;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.7; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.7; }
+        }
+        
+        #status {
+            min-height: 60px;
+            padding: 20px;
+            margin: 20px 0;
+            background-color: #fff8e7;
+            border-radius: 10px;
+            font-size: 18px;
+            transition: all 0.5s ease;
+            border: 1px solid #8B4513;
+        }
+        
+        .fade-out {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        
+        .fade-in {
+            opacity: 1;
+            transform: translateY(0);
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        #start-btn {
+            background-color: #8B4513;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+        
+        #start-btn:hover {
+            background-color: #6d360d;
+            transform: scale(1.05);
+        }
+        
+        #start-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .log-container {
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+            text-align: left;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+            border: 1px solid #8B4513;
+        }
+        
+        .log-entry {
+            margin: 5px 0;
+            padding-left: 10px;
+            border-left: 2px solid #8B4513;
+        }
+        
+        .log-success {
+            border-left-color: #4CAF50;
+        }
+        
+        .log-error {
+            border-left-color: #f44336;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>寻宝大冒险</h1>
+        <button id="start-btn">开始寻宝</button>
+        <div id="map">🗺️ 寻宝地图</div>
+        <div id="status">准备开始寻宝之旅...</div>
+        <div class="log-container" id="log">
+            <div class="log-entry">等待开始...</div>
+        </div>
+    </div>
+
+    <script>
+        // 模拟宝藏地图API
+        class TreasureMap {
+            static getInitialClue() {
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        resolve("在古老的图书馆里找到了第一个线索...");
+                    }, 1000);
+                });
+            }
+
+            static decodeAncientScript(clue) {
+                return new Promise((resolve, reject) => {
+                    setTimeout(() => {
+                        if (!clue) {
+                            reject("没有线索可以解码!");
+                        }
+                        resolve("解码成功!宝藏在一座古老的神庙中...");
+                    }, 1500);
+                });
+            }
+
+            static searchTemple(location) {
+                return new Promise((resolve, reject) => {
+                    setTimeout(() => {
+                        const random = Math.random();
+                        if (random < 0.3) { // 30%概率遇到守卫
+                            reject("糟糕!遇到了神庙守卫!");
+                        }
+                        resolve("找到了一个神秘的箱子...");
+                    }, 2000);
+                });
+            }
+
+            // 解开箱子上的谜题
+            static solvePuzzle(box) {
+                return new Promise((resolve, reject) => {
+                    setTimeout(() => {
+                        const random = Math.random();
+                        if (random < 0.2) { // 20%概率解不开谜题
+                            reject("谜题太难，无法解开!");
+                        }
+                        resolve("成功解开了箱子上的谜题...");
+                    }, 1800);
+                });
+            }
+
+            // 避开陷阱
+            static avoidTraps() {
+                return new Promise((resolve, reject) => {
+                    setTimeout(() => {
+                        const random = Math.random();
+                        if (random < 0.25) { // 25%概率触发陷阱
+                            reject("触发了陷阱，被迫撤退!");
+                        }
+                        resolve("成功避开了所有陷阱...");
+                    }, 2200);
+                });
+            }
+
+            static openTreasureBox() {
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        resolve("恭喜!你找到了传说中的宝藏!里面有黄金、珠宝和古老的卷轴!");
+                    }, 1000);
+                });
+            }
+
+            // 返回安全地带
+            static returnSafely() {
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        resolve("成功带着宝藏返回了安全地带，任务完成!");
+                    }, 1500);
+                });
+            }
+        }
+
+        // 添加日志记录功能
+        function addLogEntry(message, isError = false) {
+            const logContainer = document.getElementById('log');
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry ${isError ? 'log-error' : 'log-success'}`;
+            logEntry.textContent = new Date().toLocaleTimeString() + ' - ' + message;
+            logContainer.appendChild(logEntry);
+            logContainer.scrollTop = logContainer.scrollHeight; // 自动滚动到底部
+        }
+
+        // 使用async/await重写寻宝过程
+        async function findTreasureWithAsyncAwait() {
+            const startBtn = document.getElementById('start-btn');
+            startBtn.disabled = true; // 防止重复点击
+            startBtn.textContent = "寻宝进行中...";
+            
+            try {
+                // 显示开始信息
+                updateStatus("开始寻宝之旅...", "start");
+                addLogEntry("寻宝开始!");
+                
+                const clue = await TreasureMap.getInitialClue();
+                updateStatus(clue, "clue");
+                addLogEntry(clue);
+                
+                const location = await TreasureMap.decodeAncientScript(clue);
+                updateStatus(location, "decode");
+                addLogEntry(location);
+                
+                const box = await TreasureMap.searchTemple(location);
+                updateStatus(box, "search");
+                addLogEntry(box);
+                
+                const puzzleSolved = await TreasureMap.solvePuzzle(box);
+                updateStatus(puzzleSolved, "puzzle");
+                addLogEntry(puzzleSolved);
+                
+                const trapsAvoided = await TreasureMap.avoidTraps();
+                updateStatus(trapsAvoided, "traps");
+                addLogEntry(trapsAvoided);
+                
+                const treasure = await TreasureMap.openTreasureBox();
+                updateStatus(treasure, "treasure");
+                addLogEntry(treasure);
+                
+                const returnSafe = await TreasureMap.returnSafely();
+                updateStatus(returnSafe, "complete");
+                addLogEntry(returnSafe);
+                
+                // 完成后重新启用按钮
+                startBtn.textContent = "再次寻宝";
+                startBtn.disabled = false;
+                
+            } catch (error) {
+                updateStatus(`任务失败: ${error}`, "error");
+                addLogEntry(`任务失败: ${error}`, true);
+                
+                // 失败后重新启用按钮
+                startBtn.textContent = "重新尝试";
+                startBtn.disabled = false;
+            }
+        }
+
+        // 更新状态并添加动画效果
+        function updateStatus(message, stage) {
+            const statusElement = document.getElementById('status');
+            
+            // 添加淡出效果
+            statusElement.classList.add('fade-out');
+            
+            setTimeout(() => {
+                // 更新文本
+                statusElement.textContent = message;
+                
+                // 更新地图显示
+                updateMap(stage);
+                
+                // 移除动画类并重新添加以触发动画
+                statusElement.classList.remove('fade-out', 'fade-in');
+                void statusElement.offsetWidth; // 触发重排
+                statusElement.classList.add('fade-in');
+            }, 500);
+        }
+
+        // 更新地图显示
+        function updateMap(stage) {
+            const mapElement = document.getElementById('map');
+            const stages = {
+                'start': '🏞️ 开始探索...',
+                'clue': '📚 古老的图书馆',
+                'decode': '🔍 解码古老文字',
+                'search': '🏛️ 探索神庙',
+                'puzzle': '🧩 解开谜题',
+                'traps': '⚠️ 避开陷阱',
+                'treasure': '💎 发现宝藏',
+                'complete': '🏁 完成任务',
+                'error': '❌ 任务失败'
+            };
+            
+            mapElement.innerHTML = `<div class="map-marker">${stages[stage] || '🗺️ 寻宝地图'}</div>`;
+            
+            // 添加地图动画
+            mapElement.classList.remove('map-animation');
+            void mapElement.offsetWidth; // 触发重排
+            mapElement.classList.add('map-animation');
+        }
+
+        // 页面加载完成后绑定事件
+        document.addEventListener('DOMContentLoaded', () => {
+            // 确保按钮元素已加载
+            const startBtn = document.getElementById('start-btn');
+            if (startBtn) {
+                startBtn.addEventListener('click', findTreasureWithAsyncAwait);
+            } else {
+                console.error('未找到开始按钮元素');
+            }
+        });
+    </script>
+</body>
+</html>
